@@ -32,9 +32,9 @@ Layer [2]  —  Base with swapped GUI/Alt   [VIA-selectable (GUI/Alt swapped)]
 
 Layer [3]   [hold MO(3)  (left thumb)]
  TG1          ▽     F1    F2    F3    F4    F5    F6          F7    F8    F9   F10   F11   F12   Del    ✗
-  ▽           ▽    Val-  Val+   ▽     ▽   UGtog               ▽     ▽     ▽     ▽     ▽    Sat-  Sat+   ▽
+  ▽           ▽     ▽     ▽     ▽     ▽     ▽                 ▽     ▽     ▽     ▽     ▽     ▽     ▽     ▽
 EEclr         ▽     ▽     ▽     ▽     ▽     ▽                 ←     ↓     ↑     →     ▽     ▽           ▽
- BOOT         ▽    Vol-  Vol+   ▽     ▽     ▽                 ▽     ▽     ▽     ▽     ▽    Hue-  Hue+   ✗
+ BOOT         ▽     ▽     ▽     ▽     ▽     ▽                 ▽     ▽     ▽     ▽     ▽     ▽     ▽     ✗
   ▌  
               ▽                       ▽     ▽     ▽           ✗    Play   ▽                             ▽
 
