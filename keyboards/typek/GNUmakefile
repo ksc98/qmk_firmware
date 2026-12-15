@@ -10,7 +10,7 @@ help:
 	@echo "TypeK utilities:"
 	@echo "  make show-layers   print ASCII diagrams of every VIA keymap layer"
 	@echo "  make save-layers   (re)generate layout-diagrams.md"
-	@echo "  make kle           (re)generate typek.kle.json (keyboard-layout-editor.com) + typek-layout.svg (readme)"
+	@echo "  make kle           (re)generate typek.kle.json (keyboard-layout-editor.com) + typek-layout.svg + typek-layers.svg"
 	@echo "  make install-hooks link the pre-commit hook that keeps those + layout-diagrams.md current"
 
 show-layers:
