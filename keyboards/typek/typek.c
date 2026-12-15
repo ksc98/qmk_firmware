@@ -97,6 +97,7 @@ bool set_indicator(indicator_config indicator, layer_state_t state) {
 }
 
 static indicator_config indicators[INDICATOR_NUMBER];
+static RGB indicator_rgb[INDICATOR_NUMBER];
 _Static_assert(sizeof(indicators) == EECONFIG_KB_DATA_SIZE, "Mismatch in keyboard indicators stored data");
 
 // Initializing persistent memory configuration: default values are declared and stored in PMEM
@@ -165,9 +166,14 @@ bool indicators_callback_state(layer_state_t state) {
             }
 
 	    color = hsv_to_rgb((HSV){ h, current_indicator_p -> s, current_indicator_p -> v});
-            rgblight_setrgb_at(color.r, color.g, color.b, current_indicator_p -> index);
+        } else {
+            color = (RGB){0};
         }
-        else rgblight_setrgb_at( RGB_OFF, current_indicator_p -> index);
+        uint8_t led = current_indicator_p->index;
+        if (led < INDICATOR_NUMBER) {
+            indicator_rgb[led] = color;
+            rgblight_setrgb_at(color.r, color.g, color.b, led);
+        }
     }
     return true;
 }
@@ -288,6 +294,63 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
     }
 }
 
+// Aggregate physical presses before tap-hold resolution. No event stream or EEPROM writes.
+#include "raw_hid.h"
+#include <string.h>
+
+#define HEAT_KEYS (MATRIX_ROWS * MATRIX_COLS)
+#define HEAT_PAGE 6
+static uint32_t presses[HEAT_KEYS];
+static uint32_t total_presses;
+
+bool pre_process_record_kb(uint16_t keycode, keyrecord_t *record) {
+    keypos_t pos = record->event.key;
+    if (record->event.pressed && IS_KEYEVENT(record->event) && pos.row < MATRIX_ROWS && pos.col < MATRIX_COLS) {
+        presses[pos.row * MATRIX_COLS + pos.col]++;
+        total_presses++;
+    }
+    return pre_process_record_user(keycode, record);
+}
+
+// Page zero latches a snapshot and adopts a host-generated nonce once per boot.
+// Later pages return six little-endian uint32 counters each (STM32F411).
+static void heatmap_reply(uint8_t *data) {
+    static uint32_t boot;
+    static uint32_t snapshot[HEAT_KEYS];
+    uint8_t page = data[3];
+    // Status reads leave the daemon's snapshot untouched.
+    if (page == 0xff) {
+        memset(data + 4, 0, 28);
+        if (rgblight_is_enabled()) {
+            for (uint8_t i = 0; i < INDICATOR_NUMBER; i++) {
+                RGB led = indicator_rgb[INDICATOR_NUMBER - i - 1];
+                data[4 + 3 * i] = led.r;
+                data[5 + 3 * i] = led.g;
+                data[6 + 3 * i] = led.b;
+            }
+        }
+        raw_hid_send(data, 32);
+        return;
+    }
+    if (!page && !boot) {
+        memcpy(&boot, data + 4, sizeof(boot));
+    }
+    memset(data + 4, 0, 28);
+    memcpy(data + 4, &boot, sizeof(boot));
+    if (!page) {
+        memcpy(snapshot, presses, sizeof(snapshot));
+        memcpy(data + 8, &total_presses, sizeof(total_presses));
+    } else {
+        size_t offset = (page - 1) * HEAT_PAGE;
+        if (offset >= HEAT_KEYS) {
+            return;
+        }
+        size_t count = HEAT_KEYS - offset;
+        memcpy(data + 8, snapshot + offset, MIN(count, HEAT_PAGE) * sizeof(uint32_t));
+    }
+    raw_hid_send(data, 32);
+}
+
 // HOST-DRIVEN LAYER CONTROL ----------------------------------------------------------------------
 // Raw HID command outside VIA's id range, sent by qmk-autolayer (github.com/ksc98/qmk-autolayer)
 // when a matching window gains or loses focus: [id_host_layer, layer, 1 = on / 0 = off].
@@ -295,6 +358,10 @@ void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
 #define id_host_layer 0x42
 
 bool via_command_kb(uint8_t *data, uint8_t length) {
+    if (length == 32 && data[0] == 0x43 && data[1] == 'K' && data[2] == 'B') {
+        heatmap_reply(data);
+        return true;
+    }
     if (length < 3 || data[0] != id_host_layer) {
         return false;
     }
