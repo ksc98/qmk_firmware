@@ -241,7 +241,7 @@ def lighten(hexcolor, f):
     return "#%02x%02x%02x" % tuple(min(255, round(v * f)) for v in (r, g, b))
 
 
-LAYER_NAMES = {0: "Base", 1: "Windows", 2: "Swapped GUI / Alt", 3: "Fn"}
+LAYER_NAMES = {0: "Base", 1: "Windows", 3: "Fn"}
 KEY_NAMES = {"KC_SPC": "Space", "MO(3)": "Fn", "TG(1)": "Win TG", "CTL_ESC": "Ctrl/Esc",
              "KC_LCTL": "L Ctrl", "KC_RCTL": "R Ctrl", "KC_LGUI": "L GUI", "KC_RGUI": "R GUI",
              "KC_LALT": "L Alt", "KC_RALT": "R Alt", "KC_TRNS": "–", "KC_NO": "Off"}

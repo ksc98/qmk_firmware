@@ -16,7 +16,7 @@ The VIA keymap's base layer, with the Fn layer (hold the key right of the left s
 
 ![TypeK layers stacked vertically](typek-layers.svg)
 
-Each layer is shown over Base. Mint keys change the binding, white keys are explicitly assigned, and gray keys fall through to the next active layer. For example, layer 2 explicitly repeats most of Base. Hover over a key in the [standalone SVG](typek-layers.svg) to see its QMK keycode. Edit [the VIA keymap](keymaps/via/keymap.c) and run `make kle` here to refresh.
+Each layer is shown over Base. Mint keys change the binding, white keys are explicitly assigned, and gray keys fall through to the next active layer. Hover over a key in the [standalone SVG](typek-layers.svg) to see its QMK keycode. Edit [the VIA keymap](keymaps/via/keymap.c) and run `make kle` here to refresh.
 
 ## How to flash
 
@@ -51,4 +51,19 @@ The VIA keymap accepts one extra raw-HID command, outside VIA's id range, so a h
 
     [0x42, layer, state]    state: 1 = layer_on, 0 = layer_off
 
-Handled in `via_command_kb` in `typek.c`; layers outside the dynamic keymap range are ignored, and no reply is sent. Layers 0–3 have bindings. Slots 4–7 default to transparent. The Linux daemon that drives it is [qmk-autolayer](https://github.com/ksc98/qmk-autolayer): it follows Hyprland focus events and matches the focused window's class or executable against rules in `~/.config/qmk-autolayer/config.toml`. It needs the same hidraw udev rule as VIA above.
+Handled in `via_command_kb` in `typek.c`; layers outside the dynamic keymap range are ignored, and no reply is sent. Layers 0, 1 and 3 have bindings. Slots 2 and 4–7 default to transparent. The Linux daemon that drives it is [qmk-autolayer](https://github.com/ksc98/qmk-autolayer): it follows Hyprland focus events and matches the focused window's class or executable against rules in `~/.config/qmk-autolayer/config.toml`. It needs the same hidraw udev rule as VIA above.
+
+### TypeK heatmap and indicator reports
+
+The VIA build counts debounced physical presses in RAM before tap-hold processing.
+Counters are indexed by matrix position, so duplicate switches remain separate.
+A reboot clears them. No press history or timing is stored. Processes with
+raw HID access can query counters repeatedly, so restrict device access to trusted apps.
+
+The 32-byte request and reply start with `0x43 'K' 'B' page`. Integers are little-endian.
+
+- Page 0 snapshots the 70 counters. Supply a nonzero 32-bit boot token at offset 4. The board keeps the first token until reset and returns it at offset 4, with total presses at offset 8.
+- Pages 1–12 return the token and up to six 32-bit snapshot counters starting at offset 8 in row-major order. Ignore the final two padding words.
+- Page 255 reads the three indicator RGB triples at offset 4 in physical left-to-right order, without disturbing the snapshot.
+
+The physical keys above the indicators are Grave, Pause, Scroll Lock and an unassigned key. Hold Fn and tap the bottom one to enter DFU. Layer 2 is reserved and transparent to keep Fn on 3.

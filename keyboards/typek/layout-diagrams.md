@@ -22,14 +22,6 @@ Layer [1]   [Windows: auto-on when a Windows host is detected; Fn+` (TG(1)) togg
   ▌  
              LCtl                    LAlt   ▽     ▽           ✗     ▽     ▽                             ▽
 
-Layer [2]  —  Base with swapped GUI/Alt   [VIA-selectable (GUI/Alt swapped)]
-  `          GEsc   1     2     3     4     5     6           7     8     9     0     -     =    Bspc   ✗
- Paus        Tab    Q     W     E     R     T                 Y     U     I     O     P     [     ]     \
- Scrl       C/Esc   A     S     D     F     G                 H     J     K     L     ;     '         Enter
-  ▽          LSft   Z     X     C     V     B                 B     N     M     ,     .     /    RSft   ✗
-  ▌  
-             LGUI                    LAlt  Spc   MO3          ✗    Spc   RAlt                          RGUI
-
 Layer [3]   [hold MO(3)  (left thumb)]
  TG1          ▽     F1    F2    F3    F4    F5    F6          F7    F8    F9   F10   F11   F12   Del    ✗
   ▽           ▽     ▽     ▽     ▽     ▽     ▽                 ▽     ▽     ▽     ▽     ▽     ▽     ▽     ▽
