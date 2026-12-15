@@ -211,7 +211,7 @@ bool process_detected_host_os_kb(os_variant_t detected_os) {
         case OS_MACOS:
         case OS_IOS:
         case OS_LINUX:
-            // Clear Windows without disturbing Fn, Game or other active layers.
+            // Clear Windows without disturbing Fn or other active layers.
             layer_state_set((layer_state | 1u) & ~(1u << 1));
             break;
         case OS_WINDOWS:
